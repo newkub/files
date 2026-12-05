@@ -13,7 +13,7 @@ keywords = ["cli-files", "ratatui", "file-manager", "git", "terminal"]
 categories = ["command-line-utilities"]
 
 [lib]
-name = "cli-files"
+name = "cli_files"
 path = "src/lib.rs"
 
 [[bin]]
@@ -44,4 +44,3 @@ syntect = { version = "5.2", default-features = false, features = [
 arboard = { version = "3.7", default-features = false }
 serde_json = "1.0.150"
 serde = { version = "1.0.229", features = ["derive"] }
-rusqlite = { version = "0.40.2", features = ["bundled"] }

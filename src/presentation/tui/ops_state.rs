@@ -6,7 +6,6 @@ use ratatui_ui::toast::ToastLevel;
 use super::app::{FilesTuiApp, Mode};
 
 impl FilesTuiApp {
-    /// Refresh the cached notes listing (call on entry/mutation).
     /// Toggle preview edit mode (loads file text).
     pub(crate) fn toggle_edit(&mut self) {
         if self.preview_edit {
@@ -93,33 +92,6 @@ impl FilesTuiApp {
         out.truncate(200);
         *self.deps_cache.borrow_mut() = Some((cwd, out.clone()));
         out
-    }
-
-    pub(crate) fn refresh_notes_cache(&mut self) {
-        self.notes_cache = self.notes.list();
-        // Seed a welcome note so the tab never opens empty.
-        if self.notes_cache.is_empty() {
-            let path = self.notes.create("Welcome");
-            self.apply_note_template("Welcome", &path);
-            self.notes_cache = self.notes.list();
-        }
-    }
-
-    /// Spawn the background tools scanner if not running (5-min loop).
-    pub(crate) fn ensure_tools_scan(&mut self) {
-        if self.tools_rx.is_some() {
-            return;
-        }
-        let (tx, rx) = std::sync::mpsc::channel();
-        let root = self.uc.cwd().to_path_buf();
-        std::thread::spawn(move || loop {
-            let list = crate::adapters::tools::ToolList::load(&root);
-            if tx.send(list).is_err() {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_secs(300));
-        });
-        self.tools_rx = Some(rx);
     }
 
     /// Apply persisted settings that map to runtime state.

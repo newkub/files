@@ -1,19 +1,16 @@
-//! Settings store — `.tui/tui.db` `settings` table (legacy
-//! `.tui/settings.json` kept as fallback/import source).
+//! Settings store — `settings.json` under the cli-files data dir
+//! (`--data-dir` > `CLI_FILES_HOME` > `~/cli-files`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
-use super::sqlite::SqliteDb;
-
 /// Settings key→value store.
 #[derive(Debug, Default)]
 pub struct Settings {
     map: BTreeMap<String, String>,
     path: PathBuf,
-    db: Option<SqliteDb>,
 }
 
 /// Known setting keys with allowed values.
@@ -42,42 +39,18 @@ pub const OPTIONS: &[(&str, &str, &[&str])] = &[
     ("preview.syntax", "Syntax highlight", &["off", "on"]),
     ("ui.tab_bar", "Tab bar", &["off", "on"]),
     ("ui.footer", "Footer hints", &["off", "on"]),
-    (
-        "git.auto_stage",
-        "Stage on paste? (reserved)",
-        &["off", "on"],
-    ),
     ("lsp.enabled", "LSP diagnostics", &["off", "on"]),
-    (
-        "agents.autostart",
-        "Auto-create agent session",
-        &["off", "on"],
-    ),
-    ("agents.acp", "ZeroClaw ACP protocol", &["off", "on"]),
 ];
 
 impl Settings {
-    /// Load settings from `<root>/.tui/tui.db` (legacy `settings.json`
-    /// imported on first run; missing = defaults).
+    /// Load settings from `<data-dir>/settings.json`
+    /// (missing = defaults). `root` is kept for signature stability.
     #[must_use]
-    pub fn load(root: &Path) -> Self {
-        let dir = crate::application::paths::tui_dir(root);
+    pub fn load(_root: &Path) -> Self {
+        let dir = crate::application::paths::data_dir();
         let path = dir.join("settings.json");
-        let db = SqliteDb::open(&dir);
-        let mut map = db
-            .as_ref()
-            .and_then(|d| d.settings_all().ok())
-            .unwrap_or_default();
-        if map.is_empty() {
-            map = read_json(&path);
-            // One-time migration: import legacy JSON into sqlite.
-            if let Some(d) = &db {
-                if !map.is_empty() {
-                    let _ = d.settings_replace_all(&map);
-                }
-            }
-        }
-        Self { map, path, db }
+        let map = read_json(&path);
+        Self { map, path }
     }
 
     /// Get a value (default `d`).
@@ -111,10 +84,6 @@ impl Settings {
     }
 
     fn save(&self) {
-        if let Some(db) = &self.db {
-            let _ = db.settings_replace_all(&self.map);
-            return;
-        }
         if let Some(p) = self.path.parent() {
             let _ = std::fs::create_dir_all(p);
         }

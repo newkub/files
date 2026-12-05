@@ -2,20 +2,22 @@
 
 use crossterm::event::{KeyCode, KeyEvent};
 
-use super::app::{FilesTuiApp, Focus, Mode, View};
+use super::app::{FilesTuiApp, Focus, Mode};
 
 impl FilesTuiApp {
     pub(crate) fn normal_key(&mut self, key: KeyEvent) {
         // Track Ctrl hold for the chord hint overlay.
         self.ctrl_key(key);
-        let ctrl = key
-            .modifiers
-            .contains(crossterm::event::KeyModifiers::CONTROL);
         match key.code {
             KeyCode::Char('q') => self.should_quit = true,
             KeyCode::Char('?') => self.help_open = !self.help_open,
-            KeyCode::Char(c @ '1'..='9') if ctrl => self.ctrl_digit(c),
-            KeyCode::Char(c) if ctrl && self.chord(c) => {}
+            KeyCode::Char(c @ '1'..='9')
+                if key
+                    .modifiers
+                    .contains(crossterm::event::KeyModifiers::CONTROL) =>
+            {
+                self.goto_tab_sub(c.to_digit(10).unwrap_or(0) as u8, 0);
+            }
             KeyCode::Char('k' | 'K')
                 if key
                     .modifiers
@@ -25,17 +27,6 @@ impl FilesTuiApp {
                 self.input.clear();
                 self.palette_sel = 0;
                 self.palette_tab = 0;
-            }
-            // Ctrl+P in Agents opens the file picker (quick @-mention).
-            KeyCode::Char('p' | 'P')
-                if key
-                    .modifiers
-                    .contains(crossterm::event::KeyModifiers::CONTROL)
-                    && self.view == View::Agents =>
-            {
-                self.mode = Mode::FilePick;
-                self.input.clear();
-                self.pick_sel = 0;
             }
             KeyCode::Char('p' | 'P')
                 if key
@@ -57,7 +48,7 @@ impl FilesTuiApp {
                 self.mode = Mode::Filter;
                 self.input = self.uc.filter().to_string();
             }
-            KeyCode::Char('\\') if self.view == View::Files => self.open_content_search(),
+            KeyCode::Char('\\') => self.open_content_search(),
             KeyCode::Esc => {
                 self.help_open = false;
                 if self.ctrl_held {
@@ -67,18 +58,7 @@ impl FilesTuiApp {
             }
             KeyCode::Tab => self.cycle_focus(false),
             KeyCode::BackTab => self.cycle_focus(true),
-            // Top-level tabs switch with number keys (single digit fires on
-            // an 800ms timeout so two-digit `<tab><sub>` still works).
-            KeyCode::Char(c @ '0'..='9') => self.digit_key(c),
-            KeyCode::Char('t') if self.view == View::Files => self.toggle_view(),
             _ if self.help_open => {}
-            _ if self.view == View::Git => self.git_key(key),
-            _ if self.view == View::Agents => self.agents_key(key),
-            _ if self.view == View::Tasks => self.tasks_key(key),
-            _ if self.view == View::GitHub => self.gh_key(key),
-            _ if self.view == View::Notes => self.notes_key(key),
-            _ if self.view == View::Tools => self.tools_key(key),
-            _ if self.view == View::Settings => self.settings_key(key),
             _ => match self.focus {
                 Focus::List => self.list_key(key),
                 Focus::Tree => self.tree_key(key),
@@ -153,7 +133,6 @@ impl FilesTuiApp {
             KeyCode::Char('E') => self.expand_level(),
             KeyCode::Char('m') => self.pin_selected_entry(),
             KeyCode::Enter => self.enter_selected(),
-            KeyCode::Char('a') => self.send_to_ai(),
             KeyCode::Char('r') => {
                 self.mode = Mode::Rename;
                 self.input = self

@@ -18,10 +18,7 @@ impl FilesTuiApp {
         self.refresh_tree_rows();
         self.update_preview();
 
-        let has_input = !matches!(
-            self.mode,
-            Mode::Normal | Mode::Palette | Mode::FilePick | Mode::TaskPick
-        );
+        let has_input = self.mode != Mode::Normal && self.mode != Mode::Palette;
         let show_tabs = self.settings.get("ui.tab_bar", "on") == "on";
         // Footer defaults off — live info lives in Settings › Info.
         let show_footer = self.settings.get("ui.footer", "off") == "on";
@@ -84,16 +81,7 @@ impl FilesTuiApp {
 
     fn render_tabs(&mut self, area: Rect, frame: &mut Frame<'_>) {
         // Icon glyphs — Material Icons / Nerd Font PUA (see AGENTS.md).
-        const ICONS: [&str; 8] = [
-            "\u{f07b}", // files — file-tree
-            "\u{e0b6}", // git — source-branch
-            "\u{f06c}", // agents — robot
-            "\u{e85d}", // tasks — checkbox-marked
-            "\u{e9f4}", // github — github
-            "\u{f15c}", // notes — note-text
-            "\u{e869}", // tools — toolbox
-            "\u{e8b8}", // settings — cog
-        ];
+        const ICONS: [&str; 1] = ["\u{f07b}"]; // files — file-tree
         let mut spans = vec![];
         let mut x = area.x;
         for (i, (view, name)) in meta::TABS.iter().enumerate() {
@@ -138,10 +126,6 @@ impl FilesTuiApp {
             Mode::BatchRename => "rename {name}/{stem}/{ext}/{n}: ",
             Mode::New(true) => "new dir: ",
             Mode::New(false) => "new file: ",
-            Mode::GitCommit => "commit: ",
-            Mode::AgentChat => "msg: ",
-            Mode::TaskNew => "new: ",
-            Mode::NoteNew => "note: ",
             _ => "",
         };
         let line = Line::from(vec![
@@ -173,18 +157,7 @@ impl FilesTuiApp {
         let left = Line::raw(format!(
             "{total} items ({visible} shown) · sort: {sort}{hidden}{clip}"
         ));
-        let busy = self.agent_rx.is_some()
-            || self.git_job_rx.is_some()
-            || self.tools_rx.is_some()
-            || self.gh_rx.is_some()
-            || self.ask_busy;
-        let spinner = if busy { "◌ " } else { "" };
-        let approvals = if self.agent_approvals.is_empty() {
-            String::new()
-        } else {
-            format!("⚑{} ", self.agent_approvals.len())
-        };
-        let right = Line::raw(format!("{spinner}{approvals}{}", self.uc.cwd().display()));
+        let right = Line::raw(format!("{}", self.uc.cwd().display()));
         StatusBar::new(left, &self.theme)
             .right(right)
             .render(area, frame.buffer_mut());

@@ -1,4 +1,4 @@
-//! Modal key handlers — Usage screen + ToolPeek detail modal.
+//! Modal key handlers — Usage screen.
 
 use crossterm::event::{KeyCode, KeyEvent};
 
@@ -17,18 +17,6 @@ impl FilesTuiApp {
             KeyCode::Char('g') => self.usage_sel = 0,
             KeyCode::Char('G') => self.usage_sel = len.saturating_sub(1),
             _ => {}
-        }
-    }
-
-    /// ToolPeek — Esc/Enter close; action keys delegate to the tools
-    /// handler so x/h/v/u/p behave exactly like the detail pane.
-    pub(crate) fn tool_peek_key(&mut self, key: KeyEvent) {
-        match key.code {
-            KeyCode::Esc | KeyCode::Enter => self.mode = Mode::Normal,
-            _ => {
-                self.mode = Mode::Normal;
-                self.tools_key(key);
-            }
         }
     }
 }

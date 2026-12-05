@@ -1,6 +1,7 @@
 //! Terminal setup and the main event loop.
 
 use std::io::{self, stdout};
+use std::path::PathBuf;
 use std::time::Duration;
 
 use crossterm::event::{self, Event, KeyEventKind};
@@ -16,8 +17,9 @@ use crate::shared::kernel::{Error, Result};
 use super::app::FilesTuiApp;
 
 /// Run the file manager until the user quits.
-pub fn run() -> Result<()> {
-    let mut app = FilesTuiApp::new(None)?;
+/// `start` is the initial directory (defaults to the current dir).
+pub fn run(start: Option<PathBuf>) -> Result<()> {
+    let mut app = FilesTuiApp::new(start)?;
     app.sync_tree();
 
     enable_raw_mode().map_err(ui_err)?;

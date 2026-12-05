@@ -6,7 +6,7 @@ use ratatui::widgets::{Paragraph, Widget};
 use ratatui::Frame;
 use ratatui_ui::Panel;
 
-use super::app::{FilesTuiApp, Focus, View};
+use super::app::{FilesTuiApp, Focus};
 use super::widgets;
 
 impl FilesTuiApp {
@@ -15,41 +15,6 @@ impl FilesTuiApp {
     /// Layout: `[sidebar | preview | inspector]` — the file list merged
     /// into the left sidebar under the tree (per UX request).
     pub(crate) fn render_body(&mut self, area: Rect, frame: &mut Frame<'_>) {
-        match self.view {
-            View::Git => {
-                self.render_git(area, frame);
-                return;
-            }
-            View::Agents => {
-                self.render_agents(area, frame);
-                return;
-            }
-            View::Tasks => {
-                self.render_tasks(area, frame);
-                return;
-            }
-            View::GitHub => {
-                self.render_gh(area, frame);
-                return;
-            }
-            View::Notes => {
-                self.render_notes(area, frame);
-                return;
-            }
-            View::Tools => {
-                self.render_tools(area, frame);
-                return;
-            }
-            View::Settings => {
-                self.render_settings(area, frame);
-                return;
-            }
-            View::Debug => {
-                self.render_settings(area, frame);
-                return;
-            }
-            View::Files => {}
-        }
         let wide = area.width >= 120;
         let mid = area.width >= 80;
         let h = Layout::default()

@@ -177,53 +177,6 @@ pub trait GitOps: Send + Sync {
     fn stash_drop(&self, dir: &Path) -> Result<()>;
 }
 
-/// GitHub backend port (gh CLI).
-pub trait GithubOps {
-    /// (authed, status_line, repo_name).
-    fn probe(&mut self, dir: &Path);
-    /// `true` when `gh auth` is valid.
-    fn authed(&self) -> bool;
-    /// Status line for the info strip.
-    fn status(&self) -> &str;
-    /// `owner/name` when a repo was detected.
-    fn repo_name(&self) -> Option<String>;
-    /// Rows for sub-tab `tab` (0=prs,1=issues,2=notifs,3=actions,4=releases,5=commits).
-    fn rows(&self, tab: usize, dir: &Path) -> Vec<(u64, String, String, String)>;
-    /// Open PR/issue `number` of `kind` ("pr"/"issue") in browser.
-    fn open_web(&self, dir: &Path, kind: &str, number: u64) -> Result<()>;
-}
-
-/// Notes backend port.
-pub trait NotesOps {
-    /// `(name, path, size)` rows sorted by name.
-    fn list(&self) -> Vec<(String, PathBuf, u64)>;
-    /// Note content (lossy, capped).
-    fn read(&self, path: &Path) -> String;
-    /// Create `<name>.md`; returns path.
-    fn create(&self, name: &str) -> PathBuf;
-    /// Delete note file.
-    fn delete(&self, path: &Path) -> std::io::Result<()>;
-}
-
-/// Tool list row tuple.
-pub type ToolRow = (String, String, Vec<String>, String, String, String, String);
-
-/// Dev-tools backend port.
-pub trait ToolsOps {
-    /// `(name, desc, commands, version, source, update)` rows.
-    fn list(&self) -> Vec<ToolRow>;
-    /// Status line.
-    fn status(&self) -> &str;
-    /// Probe `--version` for row `idx`.
-    fn check_version(&mut self, idx: usize);
-    /// Run update for row `idx`.
-    fn update(&self, idx: usize) -> Result<String>;
-    /// Run row `idx` first command detached.
-    fn run(&self, idx: usize) -> Result<()>;
-    /// Rescan all sources.
-    fn rescan(&mut self, root: &Path);
-}
-
 /// Settings backend port.
 pub trait SettingsOps {
     /// All `(key, label, current)` rows.

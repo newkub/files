@@ -1,29 +1,35 @@
-//! Central store location — single source for the `.tui/` state dir.
-//! Config override: `TUI_DIR` env var or `[store] dir` in `.tui.toml`.
+//! Central data location — single source for the cli-files state dir.
+//! Resolution order: `--data-dir` flag > `CLI_FILES_HOME` env >
+//! `~/cli-files`. `settings.json` and other state live there.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
+use std::sync::OnceLock;
 
-/// Resolve the state dir for `root`: env `TUI_DIR` > `.tui.toml [store] dir`
-/// > default `.tui`.
-pub fn tui_dir(root: &Path) -> PathBuf {
-    if let Ok(d) = std::env::var("TUI_DIR") {
+static DATA_DIR_OVERRIDE: OnceLock<PathBuf> = OnceLock::new();
+
+/// Set the data dir from `--data-dir` (first call wins; call before
+/// anything loads settings).
+pub fn set_data_dir(dir: PathBuf) {
+    let _ = DATA_DIR_OVERRIDE.set(dir);
+}
+
+/// Resolve the data dir: `--data-dir` > `CLI_FILES_HOME` > `~/cli-files`.
+#[must_use]
+pub fn data_dir() -> PathBuf {
+    if let Some(d) = DATA_DIR_OVERRIDE.get() {
+        return d.clone();
+    }
+    if let Ok(d) = std::env::var("CLI_FILES_HOME") {
         if !d.trim().is_empty() {
             return PathBuf::from(d);
         }
     }
-    let toml = root.join(".tui.toml");
-    if let Ok(text) = std::fs::read_to_string(&toml) {
-        for line in text.lines() {
-            let t = line.trim();
-            if let Some(v) = t.strip_prefix("dir") {
-                if let Some(val) = v.trim_start().strip_prefix('=') {
-                    let val = val.trim().trim_matches('"').trim_matches('\'');
-                    if !val.is_empty() && !val.starts_with('[') {
-                        return root.join(val);
-                    }
-                }
-            }
-        }
-    }
-    root.join(".tui")
+    dirs_home().join("cli-files")
+}
+
+fn dirs_home() -> PathBuf {
+    std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."))
 }

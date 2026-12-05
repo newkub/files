@@ -40,38 +40,8 @@ impl FilesTuiApp {
             self.open_selected();
         } else {
             self.last_enter = Some(std::time::Instant::now());
-            self.toast("Enter again to open · a = send to AI", ToastLevel::Info);
+            self.toast("Enter again to open", ToastLevel::Info);
         }
-    }
-
-    /// `a` — hand the selected file to the agent: creates a task in the
-    /// board and messages the active session (spawning one if needed).
-    pub(crate) fn send_to_ai(&mut self) {
-        let Some(entry) = self.uc.selected_entry() else {
-            return;
-        };
-        let name = entry.name.clone();
-        let path = entry.path.clone();
-        let is_dir = entry.is_dir();
-        let added = self.tasks.add(&format!("🔍 {name}"));
-        if self.agents.active().is_none() {
-            self.agents
-                .create(&format!("file-{}", self.agents.len() + 1), self.uc.cwd());
-        }
-        let kind = if is_dir { "directory" } else { "file" };
-        let msg = format!(
-            "Task: review the {kind} `{}` — summarize what it does and suggest improvements.",
-            path.display()
-        );
-        self.agent_send_async(&msg);
-        self.toast(
-            if added {
-                format!("'{name}' → task + agent")
-            } else {
-                format!("'{name}' → agent")
-            },
-            ToastLevel::Success,
-        );
     }
 
     pub(crate) fn paste(&mut self) {

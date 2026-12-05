@@ -11,30 +11,11 @@ use super::app::View;
 
 pub use super::meta_usage::usage_sections;
 
-/// Canonical top-level tabs — `(view, label)` in digit-key order (1-8).
-/// Debug is hidden (reached via Settings › Debug toggle).
-pub const TABS: &[(View, &str)] = &[
-    (View::Files, "Files"),
-    (View::Git, "Git"),
-    (View::Agents, "Agents"),
-    (View::Tasks, "Tasks"),
-    (View::GitHub, "GitHub"),
-    (View::Notes, "Notes"),
-    (View::Tools, "Tools"),
-    (View::Settings, "Settings"),
-];
+/// Canonical top-level tabs — `(view, label)` in digit-key order.
+pub const TABS: &[(View, &str)] = &[(View::Files, "Files")];
 
 /// `Ctrl+<letter>` global chords — `(key, view, label)`.
-pub const CHORDS: &[(char, View, &str)] = &[
-    ('e', View::Files, "Files"),
-    ('g', View::Git, "Git"),
-    ('a', View::Agents, "Agents"),
-    ('t', View::Tasks, "Tasks"),
-    ('h', View::GitHub, "GitHub"),
-    ('n', View::Notes, "Notes"),
-    ('o', View::Tools, "Tools"),
-    ('s', View::Settings, "Settings"),
-];
+pub const CHORDS: &[(char, View, &str)] = &[];
 
 /// Path segments for the [`ratatui_ui::Breadcrumbs`] widget.
 #[must_use]
@@ -76,10 +57,8 @@ pub fn help_sections() -> Vec<HelpSection<'static>> {
             .binding("g G", "top / bottom")
             .binding("PgUp PgDn", "page")
             .binding("Tab / Shift+Tab", "cycle focus")
-            .binding("1-8", "tabs")
-            .binding("Ctrl+1-8", "tabs")
-            .binding("Ctrl+e/g/a/t/h/n/o/s", "tab chords")
-            .binding("t", "toggle files ↔ git"),
+            .binding("1", "files tab")
+            .binding("Ctrl+1", "files tab"),
         HelpSection::new("Files")
             .binding("/", "filter (fuzzy)")
             .binding("r", "rename")
@@ -89,15 +68,6 @@ pub fn help_sections() -> Vec<HelpSection<'static>> {
             .binding("c", "copy path to clipboard")
             .binding("R . s S", "reload / hidden / sort / flip")
             .binding("\\", "search contents"),
-        HelpSection::new("Agents")
-            .binding(", / .", "left tab: files | sessions")
-            .binding("- / =", "right tab: info | tasks")
-            .binding("Tab", "cycle panel focus")
-            .binding("Enter (file)", "insert @path into chat")
-            .binding("a (file)", "send file to AI + task")
-            .binding("i", "chat input · @ mention · # tasks")
-            .binding("Ctrl+P", "file picker")
-            .binding("n x e r", "session new/del/export/rename"),
         HelpSection::new("General")
             .binding("?", "quick help")
             .binding("help", "full usage (palette)")

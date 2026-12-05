@@ -20,70 +20,16 @@ pub enum Focus {
 pub enum View {
     /// File explorer (tree + list + preview).
     Files,
-    /// Git status tab.
-    Git,
-    /// Agent sessions tab (ZeroClaw-backed).
-    Agents,
-    /// Task board tab (projects + list/kanban).
-    Tasks,
-    /// GitHub tab (gh CLI — PRs/issues/notifications).
-    GitHub,
-    /// Notes tab (sidebar + markdown).
-    Notes,
-    /// Dev tools tab (package-manager + custom tools).
-    Tools,
-    /// Settings tab (sidebar + option editor).
-    Settings,
-    /// Debug tab (visible when debug.enabled=on).
-    Debug,
 }
 
 impl View {
     /// Index into [`super::meta::TABS`] — `None` for Debug (hidden tab).
     #[must_use]
     pub fn tab_index(self) -> Option<usize> {
-        use View::*;
         Some(match self {
-            Files => 0,
-            Git => 1,
-            Agents => 2,
-            Tasks => 3,
-            GitHub => 4,
-            Notes => 5,
-            Tools => 6,
-            Settings => 7,
-            Debug => return None,
+            View::Files => 0,
         })
     }
-}
-
-/// Git tab sub-views (gitui-style).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GitTab {
-    /// Working-tree status + stage/commit/push.
-    Status,
-    /// Commit form (message + staged summary).
-    Commit,
-    /// Branch list — checkout / create.
-    Branch,
-    /// Recent commit log.
-    Log,
-    /// Diff view — selected file or all changes.
-    Diff,
-    /// Stash list — push/pop/drop.
-    Stash,
-}
-
-impl GitTab {
-    /// All sub-tabs in order.
-    pub const ALL: [GitTab; 6] = [
-        GitTab::Status,
-        GitTab::Commit,
-        GitTab::Branch,
-        GitTab::Log,
-        GitTab::Diff,
-        GitTab::Stash,
-    ];
 }
 
 /// Modal/input mode the app is in.
@@ -101,40 +47,14 @@ pub enum Mode {
     New(bool),
     /// `d` delete confirmation.
     ConfirmDelete,
-    /// `c` in Git tab — `input` holds the commit message.
-    GitCommit,
-    /// `i` in Agents tab — `input` holds the chat message.
-    AgentChat,
-    /// `n` in Tasks tab — `input` holds the new task title.
-    TaskNew,
-    /// `n` in Notes tab — `input` holds the new note name.
-    NoteNew,
     /// `:` command palette — `input` holds the query.
     Palette,
-    /// `a` ask overlay — agent or google mode.
-    Ask,
     /// Preview edit mode.
     PreviewEdit,
-    /// Notes `/` filter input.
-    NoteFilter,
-    /// Agents `r` rename session.
-    AgentRename,
-    /// Tasks `e` rename title.
-    TaskRename,
-    /// Task notes edit input.
-    TaskNote,
-    /// Task due-date input.
-    TaskDue,
     /// `\` content search — `input` holds the query; results in `content_hits`.
     ContentSearch,
-    /// `Ctrl+P` in Agents — fuzzy file picker for `@`-mentions.
-    FilePick,
-    /// `#` in AgentChat — interactive task browser modal.
-    TaskPick,
     /// `help` command — full interactive usage screen.
     Usage,
-    /// `Enter` on a Tools row — detail modal for that tool.
-    ToolPeek,
 }
 
 /// Last computed pane rectangles — used for mouse hit-testing.

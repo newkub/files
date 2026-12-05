@@ -7,13 +7,6 @@ use super::palette::PaletteAction;
 fn commands() -> Vec<(&'static str, &'static str, PaletteAction, &'static str)> {
     vec![
         ("Go to Files", "1", PaletteAction::Tab(0), "navigate"),
-        ("Go to Git", "2", PaletteAction::Tab(1), "navigate"),
-        ("Go to Agents", "3", PaletteAction::Tab(2), "navigate"),
-        ("Go to Tasks", "4", PaletteAction::Tab(3), "navigate"),
-        ("Go to GitHub", "5", PaletteAction::Tab(4), "navigate"),
-        ("Go to Tools", "6", PaletteAction::Tab(5), "navigate"),
-        ("Go to Settings", "7", PaletteAction::Tab(6), "navigate"),
-        ("Toggle files/git", "t", PaletteAction::ToggleGit, "files"),
         ("Yank file", "y", PaletteAction::Yank, "files"),
         ("Paste", "p", PaletteAction::Paste, "files"),
         ("Rename file", "r", PaletteAction::Rename, "files"),
@@ -34,38 +27,6 @@ fn commands() -> Vec<(&'static str, &'static str, PaletteAction, &'static str)> 
             PaletteAction::ContentSearch,
             "files",
         ),
-        (
-            "Git: stage/unstage",
-            "space",
-            PaletteAction::GitStage,
-            "git",
-        ),
-        ("Git: commit", "c", PaletteAction::GitCommit, "git"),
-        ("Git: push", "P", PaletteAction::GitPush, "git"),
-        ("Git: refresh", "R", PaletteAction::GitRefresh, "git"),
-        ("Git: fetch", "f", PaletteAction::GitFetch, "git"),
-        ("Git: pull", "F", PaletteAction::GitPull, "git"),
-        (
-            "Agents: new session",
-            "n",
-            PaletteAction::AgentNew,
-            "agents",
-        ),
-        (
-            "Agents: send message",
-            "i",
-            PaletteAction::AgentChat,
-            "agents",
-        ),
-        ("Ask agent / Google", "a", PaletteAction::Ask, "agents"),
-        ("Tasks: new task", "n", PaletteAction::TaskNew, "tasks"),
-        (
-            "Tasks: toggle kanban",
-            "v",
-            PaletteAction::TaskKanban,
-            "tasks",
-        ),
-        ("Tools: rescan", "R", PaletteAction::ToolRescan, "tools"),
         (
             "Toggle accordion tree",
             "e",
@@ -90,9 +51,7 @@ fn commands() -> Vec<(&'static str, &'static str, PaletteAction, &'static str)> 
 }
 
 /// Palette tab categories, in display order.
-pub(crate) const PALETTE_TABS: [&str; 8] = [
-    "all", "navigate", "files", "git", "agents", "tasks", "tools", "system",
-];
+pub(crate) const PALETTE_TABS: [&str; 3] = ["all", "navigate", "files"];
 
 pub(crate) type Filtered = Vec<(&'static str, &'static str, PaletteAction, usize)>;
 

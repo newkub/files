@@ -102,10 +102,6 @@ impl FilesTuiApp {
                         }
                         return;
                     }
-                    TextOp::GitCommit => {
-                        self.git_commit_text(&name);
-                        return;
-                    }
                 };
                 self.run_op(result);
             }

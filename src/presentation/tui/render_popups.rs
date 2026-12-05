@@ -39,7 +39,7 @@ impl FilesTuiApp {
             lines.push(ratatui::text::Line::from(row));
         }
         lines.push(ratatui::text::Line::styled(
-            " ^1-8 tabs · ^i agents›info · Esc close ",
+            " ^1 files · Esc close ",
             self.theme.muted_style(),
         ));
         ratatui::widgets::Paragraph::new(ratatui::text::Text::from(lines))
@@ -108,76 +108,6 @@ impl FilesTuiApp {
                     .border_type(BorderType::Rounded),
             )
             .render(cols[1], frame.buffer_mut());
-    }
-
-    /// Tools detail modal — Enter on a tool row.
-    pub(crate) fn render_tool_peek(&self, area: Rect, frame: &mut Frame<'_>) {
-        use ratatui::widgets::{Block, BorderType, Clear, Paragraph};
-        let rows: Vec<super::tools::Row> = self.tools.list();
-        let Some(t) = rows.get(self.tool_sel) else {
-            return;
-        };
-        let popup = Rect::new(
-            area.x + area.width / 5,
-            area.y + area.height / 5,
-            area.width * 3 / 5,
-            area.height * 3 / 5,
-        );
-        Clear.render(popup, frame.buffer_mut());
-        let mut lines = vec![
-            ratatui::text::Line::from(vec![
-                ratatui::text::Span::styled(
-                    format!(" {} ", t.0),
-                    self.theme
-                        .primary_style()
-                        .add_modifier(ratatui::style::Modifier::BOLD),
-                ),
-                ratatui::text::Span::styled(format!("{} · {}", t.4, t.6), self.theme.muted_style()),
-            ]),
-            ratatui::text::Line::raw(""),
-            ratatui::text::Line::styled("description", self.theme.muted_style()),
-            ratatui::text::Line::raw(format!("  {}", t.1)),
-            ratatui::text::Line::raw(""),
-            ratatui::text::Line::styled("version", self.theme.muted_style()),
-            ratatui::text::Line::raw(format!(
-                "  {}",
-                if t.3.is_empty() {
-                    "(unknown — press v)".into()
-                } else {
-                    t.3.clone()
-                }
-            )),
-            ratatui::text::Line::raw(""),
-            ratatui::text::Line::styled("commands", self.theme.muted_style()),
-        ];
-        for c in &t.2 {
-            lines.push(ratatui::text::Line::styled(
-                format!("  {c}"),
-                self.theme.info_style(),
-            ));
-        }
-        if !t.5.is_empty() {
-            lines.push(ratatui::text::Line::raw(""));
-            lines.push(ratatui::text::Line::styled(
-                "update",
-                self.theme.muted_style(),
-            ));
-            lines.push(ratatui::text::Line::raw(format!("  {}", t.5)));
-        }
-        lines.push(ratatui::text::Line::raw(""));
-        lines.push(ratatui::text::Line::styled(
-            " x run · h help · v version · u update · p pin · Esc close",
-            self.theme.muted_style(),
-        ));
-        Paragraph::new(ratatui::text::Text::from(lines))
-            .block(
-                Block::default()
-                    .title(" Tool ")
-                    .borders(ratatui::widgets::Borders::ALL)
-                    .border_type(BorderType::Rounded),
-            )
-            .wrap(ratatui::widgets::Wrap { trim: false })
-            .render(popup, frame.buffer_mut());
     }
 
     pub(crate) fn render_peek(&self, area: Rect, frame: &mut Frame<'_>) {
