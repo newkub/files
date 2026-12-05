@@ -113,6 +113,11 @@ impl<G: GitOps> GitUseCase<G> {
         self.adapter.diff(dir, path)
     }
 
+    /// `git diff --cached` output — staged changes only.
+    pub fn diff_staged(&self, dir: &Path, path: Option<&str>) -> Result<String> {
+        self.adapter.diff_staged(dir, path)
+    }
+
     /// Top contributors for `path`.
     pub fn contributors(&self, dir: &Path, path: &str, count: usize) -> Result<Vec<String>> {
         self.adapter.contributors(dir, path, count)

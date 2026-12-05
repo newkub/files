@@ -152,6 +152,9 @@ pub trait GitOps: Send + Sync {
     /// `git diff` output — `path` scopes to one file, `None` = all.
     fn diff(&self, dir: &Path, path: Option<&str>) -> Result<String>;
 
+    /// `git diff --cached` output — staged changes only.
+    fn diff_staged(&self, dir: &Path, path: Option<&str>) -> Result<String>;
+
     /// Top contributors for `path` (`count name` lines via shortlog).
     fn contributors(&self, dir: &Path, path: &str, count: usize) -> Result<Vec<String>>;
 

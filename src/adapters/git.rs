@@ -112,6 +112,14 @@ impl GitOps for GitAdapter {
         map(wrikka_git::Git::new().diff(dir, path))
     }
 
+    fn diff_staged(&self, dir: &Path, path: Option<&str>) -> Result<String> {
+        let mut args = vec!["diff", "--cached", "--"];
+        if let Some(p) = path {
+            args.push(p);
+        }
+        map(wrikka_git::Git::new().run(dir, &args))
+    }
+
     fn restore(&self, dir: &Path, path: &str) -> Result<()> {
         map(wrikka_git::Git::new().restore(dir, path))
     }

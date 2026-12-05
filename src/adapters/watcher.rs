@@ -1,13 +1,14 @@
 //! Filesystem watcher — std-only polling scanner (no deps).
 //! A background thread snapshots `(path, mtime, len)` every ~1.5s and
-//! sets a dirty flag on change; the event loop calls `take_dirty()`
-//! each tick to trigger `reload()`.
+//! records the paths that changed; the event loop calls `take_dirty()`
+//! each tick to trigger `reload()` or `take_changes()` to learn *what*
+//! changed (the `watch` CLI subcommand prints these).
 
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 const SKIP: &[&str] = &[".git", "target", "node_modules", ".tui"];
 
@@ -42,42 +43,85 @@ fn snapshot(root: &std::path::Path) -> HashMap<PathBuf, (u64, u64)> {
     out
 }
 
-/// Watches `root`; `take_dirty()` reports changes since last call.
+/// Paths whose `(mtime, len)` differs between two snapshots —
+/// additions, removals and modifications.
+fn diff_snapshots(prev: &HashMap<PathBuf, (u64, u64)>, cur: &HashMap<PathBuf, (u64, u64)>) -> Vec<PathBuf> {
+    let mut out: Vec<PathBuf> = prev
+        .iter()
+        .filter(|(p, v)| cur.get(*p) != Some(*v))
+        .map(|(p, _)| p.clone())
+        .collect();
+    out.extend(
+        cur.iter()
+            .filter(|(p, _)| !prev.contains_key(*p))
+            .map(|(p, _)| p.clone()),
+    );
+    out.sort();
+    out
+}
+
+/// Watches `root`; `take_dirty()` reports changes since last call and
+/// `take_changes()` returns the changed paths.
 pub struct Watcher {
     dirty: Arc<AtomicBool>,
     stop: Arc<AtomicBool>,
+    changes: Arc<Mutex<Vec<PathBuf>>>,
 }
 
 impl Watcher {
     /// Start polling `root` every 1.5s.
     #[must_use]
     pub fn watch(root: PathBuf) -> Option<Self> {
+        Self::watch_with_interval(root, Duration::from_millis(1500))
+    }
+
+    /// Start polling `root` every `interval`.
+    #[must_use]
+    pub fn watch_with_interval(root: PathBuf, interval: Duration) -> Option<Self> {
         let dirty = Arc::new(AtomicBool::new(false));
         let stop = Arc::new(AtomicBool::new(false));
-        let (d, s) = (dirty.clone(), stop.clone());
+        let changes = Arc::new(Mutex::new(Vec::new()));
+        let (d, s, c) = (dirty.clone(), stop.clone(), changes.clone());
         std::thread::spawn(move || {
             let mut prev = snapshot(&root);
             while !s.load(Ordering::Relaxed) {
-                std::thread::sleep(Duration::from_millis(1500));
+                std::thread::sleep(interval);
                 let cur = snapshot(&root);
                 if cur != prev {
+                    let mut changed = diff_snapshots(&prev, &cur);
                     prev = cur;
                     d.store(true, Ordering::Relaxed);
+                    if let Ok(mut pending) = c.lock() {
+                        pending.append(&mut changed);
+                    }
                 }
             }
         });
-        Some(Self { dirty, stop })
+        Some(Self {
+            dirty,
+            stop,
+            changes,
+        })
     }
 
     /// `true` once since last call (clears the flag).
     pub fn take_dirty(&self) -> bool {
         self.dirty.swap(false, Ordering::Relaxed)
     }
+
+    /// Drain and return the paths changed since the last call.
+    #[must_use]
+    pub fn take_changes(&self) -> Vec<PathBuf> {
+        self.changes
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .drain(..)
+            .collect()
+    }
 }
 
 impl Drop for Watcher {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
-        let _ = Instant::now();
     }
 }

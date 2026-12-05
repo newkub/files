@@ -42,7 +42,7 @@ pub(crate) struct Server {
     pub(super) stdin: Mutex<ChildStdin>,
     pub(super) next_id: AtomicU64,
     pub(super) initialized: Mutex<bool>,
-    pub(super) _child: Child,
+    pub(super) child: Mutex<Child>,
 }
 
 /// LSP manager — lazily spawns one server per configured extension.
@@ -80,6 +80,15 @@ impl LspManager {
     #[must_use]
     pub fn is_empty(&self) -> bool {
         self.specs.is_empty()
+    }
+
+    /// Whether a server is configured for `path`'s extension.
+    #[must_use]
+    pub fn handles(&self, path: &Path) -> bool {
+        path.extension()
+            .and_then(|e| e.to_str())
+            .map(str::to_lowercase)
+            .is_some_and(|ext| self.specs.contains_key(&ext))
     }
 
     /// Get-or-spawn the server for `ext`.
@@ -200,6 +209,25 @@ impl LspManager {
             .get(path)
             .cloned()
             .unwrap_or_default()
+    }
+
+    /// Shut down every spawned server (`shutdown` + `exit`, then kill
+    /// stragglers). Also runs on drop so servers never outlive the
+    /// manager — important for the one-shot `check` CLI command.
+    pub fn shutdown(&self) {
+        for s in self.servers.lock().unwrap().values() {
+            lsp_proto::send(s, "shutdown", json!({}));
+            lsp_proto::send(s, "exit", json!({}));
+            if let Ok(mut child) = s.child.lock() {
+                let _ = child.kill();
+            }
+        }
+    }
+}
+
+impl Drop for LspManager {
+    fn drop(&mut self) {
+        self.shutdown();
     }
 }
 

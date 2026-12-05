@@ -52,7 +52,7 @@ pub(super) fn spawn(spec: &str, diags: DiagMap, responses: RespMap) -> Option<Se
         stdin: Mutex::new(stdin),
         next_id: AtomicU64::new(1),
         initialized: Mutex::new(false),
-        _child: child,
+        child: Mutex::new(child),
     };
     thread::spawn(move || lsp_proto::reader_loop(stdout, diags, responses));
     Some(server)
