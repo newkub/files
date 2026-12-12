@@ -20,20 +20,40 @@ path = "src/lib.rs"
 name = "cli-files"
 path = "src/main.rs"
 
+[features]
+default = ["tui", "native", "git", "mcp"]
+# Ratatui TUI — implies the native+git adapters it drives.
+tui = [
+    "native",
+    "git",
+    "dep:ratatui",
+    "dep:crossterm",
+    "dep:ratatui-ui",
+    "dep:wrikka-terminal-sdk",
+    "dep:syntect",
+    "dep:unicode-width",
+]
+# OS integration: trash, open-in-OS, clipboard, watcher, LSP, formatter.
+native = ["dep:trash", "dep:open", "dep:arboard"]
+# Git support via the shared wrikka-git crate.
+git = ["dep:wrikka-git"]
+# `cli-files mcp` — JSON-RPC 2.0 file server over stdio.
+mcp = []
+
 [dependencies]
-ratatui = "0.30.2"
-crossterm = "0.29.0"
-ratatui-ui = { path = "../packages/packages/rs-lib-ratatui-ui" }
-wrikka-git = { path = "../packages/packages/rs-lib-git" }
-wrikka-terminal-sdk = { package = "terminal-native", path = "../terminal-native" }
+ratatui = { version = "0.30.2", optional = true }
+crossterm = { version = "0.29.0", optional = true }
+ratatui-ui = { path = "../packages/packages/rs-lib-ratatui-ui", optional = true }
+wrikka-git = { package = "wrikka-git", path = "../packages/packages/rs-lib-git", optional = true }
+wrikka-terminal-sdk = { package = "terminal-native", path = "../terminal-native", optional = true }
 thiserror = "2.0.18"
 chrono = { version = "0.4.45", features = ["serde"] }
-unicode-width = "0.2"
-trash = "5.3"
-open = "5.4"
+unicode-width = { version = "0.2", optional = true }
+trash = { version = "5.3", optional = true }
+open = { version = "5.4", optional = true }
 imagesize = "0.15"
 # fancy-regex only — avoids the oniguruma C dependency (regex-onig).
-syntect = { version = "5.2", default-features = false, features = [
+syntect = { version = "5.2", default-features = false, optional = true, features = [
     "default-fancy",
     "dump-load",
     "dump-create",
@@ -41,6 +61,6 @@ syntect = { version = "5.2", default-features = false, features = [
 ] }
 # default-features off: drops the `image` crate tree (moxcms/png/tiff) —
 # we only need text clipboard, which is core arboard.
-arboard = { version = "3.7", default-features = false }
+arboard = { version = "3.7", default-features = false, optional = true }
 serde_json = "1.0.150"
 serde = { version = "1.0.229", features = ["derive"] }

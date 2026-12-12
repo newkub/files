@@ -100,14 +100,33 @@ fn run(cmd: &str, rest: &mut Vec<String>, json: bool) -> i32 {
         "mv" => cmds::cmd_mv(rest),
         "cp" => cmds::cmd_cp(rest),
         "info" => cmds::cmd_info(rest, json),
+        #[cfg(feature = "git")]
         "diff" => cmds::cmd_diff(rest, json),
+        #[cfg(not(feature = "git"))]
+        "diff" => Err("diff requires the `git` feature".into()),
+        #[cfg(feature = "native")]
         "open" => cmds::cmd_open(rest),
+        #[cfg(not(feature = "native"))]
+        "open" => Err("open requires the `native` feature".into()),
+        #[cfg(feature = "native")]
         "edit" => cmds::cmd_edit(rest),
+        #[cfg(not(feature = "native"))]
+        "edit" => Err("edit requires the `native` feature".into()),
+        #[cfg(feature = "native")]
         "watch" => cmds::cmd_watch(rest),
+        #[cfg(not(feature = "native"))]
+        "watch" => Err("watch requires the `native` feature".into()),
         "du" => cmds::cmd_du(rest, json),
         "config" => cmds::cmd_config(rest, json),
+        #[cfg(feature = "native")]
         "check" => cmds::cmd_check(rest, json),
+        #[cfg(not(feature = "native"))]
+        "check" => Err("check requires the `native` feature".into()),
         "pwd" => cmds::cmd_pwd(rest),
+        #[cfg(feature = "mcp")]
+        "mcp" => cli_files::mcp::serve(),
+        #[cfg(not(feature = "mcp"))]
+        "mcp" => Err("mcp requires the `mcp` feature".into()),
         _ => {
             eprintln!("unknown command: {cmd}
 ");

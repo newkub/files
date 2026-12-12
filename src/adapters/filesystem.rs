@@ -85,17 +85,36 @@ impl FileSystem for FsAdapter {
         );
         match fs::rename(from, &dest) {
             Ok(()) => Ok(()),
-            Err(_) => {
-                // Cross-device move: copy then trash the original.
-                copy_recursive(from, &dest)?;
-                trash::delete_all([from]).map_err(|e| Error::FileOp(e.to_string()))?;
-                Ok(())
+            Err(_e) => {
+                #[cfg(feature = "native")]
+                {
+                    // Cross-device move: copy then trash the original.
+                    copy_recursive(from, &dest)?;
+                    trash::delete_all([from]).map_err(|te| Error::FileOp(te.to_string()))?;
+                    Ok(())
+                }
+                #[cfg(not(feature = "native"))]
+                {
+                    Err(Error::System(
+                        "cross-device move requires the `native` feature".into(),
+                    ))
+                }
             }
         }
     }
 
     fn delete(&self, paths: &[PathBuf]) -> Result<()> {
-        trash::delete_all(paths.iter()).map_err(|e| Error::FileOp(e.to_string()))
+        #[cfg(feature = "native")]
+        {
+            trash::delete_all(paths.iter()).map_err(|e| Error::FileOp(e.to_string()))
+        }
+        #[cfg(not(feature = "native"))]
+        {
+            let _ = paths;
+            Err(Error::System(
+                "delete requires the `native` feature (trash)".into(),
+            ))
+        }
     }
 
     fn exists(&self, path: &Path) -> bool {

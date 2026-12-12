@@ -10,5 +10,8 @@
 pub mod adapters;
 pub mod application;
 pub mod domain;
+#[cfg(feature = "mcp")]
+pub mod mcp;
+#[cfg(feature = "tui")]
 pub mod presentation;
 pub mod shared;

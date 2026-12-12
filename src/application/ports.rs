@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+#[cfg(feature = "git")]
 use crate::domain::git::GitReport;
 use crate::domain::models::FileEntry;
 use crate::shared::kernel::Result;
@@ -95,6 +96,7 @@ pub trait SystemOps: Send + Sync {
 }
 
 /// Git repository operations for the Git tab.
+#[cfg(feature = "git")]
 pub trait GitOps: Send + Sync {
     /// Absolute root of the repo containing `dir`, if any.
     fn repo_root(&self, dir: &Path) -> Option<PathBuf>;

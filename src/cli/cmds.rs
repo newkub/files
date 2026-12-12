@@ -3,19 +3,28 @@
 //! Split from `cli.rs` — arg parsing/dispatch lives there; this module
 //! holds the per-command implementations and their private helpers.
 
+#[cfg(feature = "native")]
 use std::io::Write;
 use std::path::{Path, PathBuf};
+#[cfg(feature = "native")]
 use std::time::{Duration, Instant};
 
 use cli_files::adapters::filesystem::FsAdapter;
+#[cfg(feature = "git")]
 use cli_files::adapters::git::GitAdapter;
+#[cfg(feature = "native")]
 use cli_files::adapters::lsp::LspManager;
 use cli_files::adapters::preview::PreviewAdapter;
 use cli_files::adapters::settings::Settings;
+#[cfg(feature = "native")]
 use cli_files::adapters::system::SystemAdapter;
+#[cfg(feature = "native")]
 use cli_files::adapters::watcher::Watcher;
+#[cfg(feature = "git")]
 use cli_files::application::git::GitUseCase;
-use cli_files::application::ports::{FileSystem, Preview, Previewer, SystemOps};
+use cli_files::application::ports::{FileSystem, Preview, Previewer};
+#[cfg(feature = "native")]
+use cli_files::application::ports::SystemOps;
 use cli_files::application::settings::SettingsUseCase;
 use cli_files::domain::models::{FileEntry, FileKind};
 
@@ -416,36 +425,43 @@ fn gather_info(path: &Path) -> Result<serde_json::Value, String> {
 
     // Git status of this file when inside a repo. `git -C` needs a dir,
     // so probe the parent for file paths.
-    let git = GitUseCase::new(GitAdapter::new());
+    #[cfg(feature = "git")]
     let mut git_status = String::new();
-    let probe = if path.is_dir() {
-        path.to_path_buf()
-    } else {
-        path.parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .map(Path::to_path_buf)
-            .unwrap_or_else(|| path.to_path_buf())
-    };
-    if let Some(root) = git.repo_root(&probe) {
-        if let Ok(report) = git.status(&root) {
-            // canonicalize() yields \\?\ verbatim paths on Windows — strip
-            // the prefix so it compares equal to git's plain output.
-            let canon = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
-            let canon_str = canon.to_string_lossy().into_owned();
-            let target = PathBuf::from(canon_str.strip_prefix(r"\\?\").unwrap_or(&canon_str));
-            for e in &report.entries {
-                let abs = report.root.join(&e.path);
-                if abs == target || abs.ends_with(&target) || target.ends_with(&abs) {
-                    git_status = if e.is_untracked() {
-                        "untracked".into()
-                    } else {
-                        format!("{}{}", e.x, e.y)
-                    };
-                    break;
+    #[cfg(not(feature = "git"))]
+    let git_status = String::new();
+    #[cfg(feature = "git")]
+    {
+        let git = GitUseCase::new(GitAdapter::new());
+        let probe = if path.is_dir() {
+            path.to_path_buf()
+        } else {
+            path.parent()
+                .filter(|p| !p.as_os_str().is_empty())
+                .map(Path::to_path_buf)
+                .unwrap_or_else(|| path.to_path_buf())
+        };
+        if let Some(root) = git.repo_root(&probe) {
+            if let Ok(report) = git.status(&root) {
+                // canonicalize() yields \\?\ verbatim paths on Windows — strip
+                // the prefix so it compares equal to git's plain output.
+                let canon = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+                let canon_str = canon.to_string_lossy().into_owned();
+                let target =
+                    PathBuf::from(canon_str.strip_prefix(r"\\?\").unwrap_or(&canon_str));
+                for e in &report.entries {
+                    let abs = report.root.join(&e.path);
+                    if abs == target || abs.ends_with(&target) || target.ends_with(&abs) {
+                        git_status = if e.is_untracked() {
+                            "untracked".into()
+                        } else {
+                            format!("{}{}", e.x, e.y)
+                        };
+                        break;
+                    }
                 }
-            }
-            if git_status.is_empty() && report.entries.is_empty() {
-                git_status = "clean".into();
+                if git_status.is_empty() && report.entries.is_empty() {
+                    git_status = "clean".into();
+                }
             }
         }
     }
@@ -491,6 +507,7 @@ pub(super) fn cmd_info(args: &mut Vec<String>, json: bool) -> Result<(), String>
 /// `cli-files diff [path] [--staged|--cached] [--json]` — `git diff`
 /// (worktree vs HEAD) or `git diff --cached`, scoped to `path` when
 /// inside a repo.
+#[cfg(feature = "git")]
 pub(super) fn cmd_diff(args: &mut Vec<String>, json: bool) -> Result<(), String> {
     let staged = take_flag(args, "--staged") || take_flag(args, "--cached");
     let raw = args.first().cloned();
@@ -552,6 +569,7 @@ pub(super) fn cmd_diff(args: &mut Vec<String>, json: bool) -> Result<(), String>
 // ── open / edit ─────────────────────────────────────────────────────
 
 /// `cli-files open <path>...` — OS default handler for each path.
+#[cfg(feature = "native")]
 pub(super) fn cmd_open(args: &mut Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         return Err("missing <path>...".into());
@@ -564,6 +582,7 @@ pub(super) fn cmd_open(args: &mut Vec<String>) -> Result<(), String> {
 }
 
 /// `cli-files edit <path>...` — open in `$EDITOR` (or `$VISUAL`).
+#[cfg(feature = "native")]
 pub(super) fn cmd_edit(args: &mut Vec<String>) -> Result<(), String> {
     if args.is_empty() {
         return Err("missing <path>...".into());
@@ -588,6 +607,7 @@ pub(super) fn cmd_edit(args: &mut Vec<String>) -> Result<(), String> {
 
 /// `cli-files watch [path] [--debounce ms]` — print changed paths as
 /// the polling watcher detects them. Runs until Ctrl+C.
+#[cfg(feature = "native")]
 pub(super) fn cmd_watch(args: &mut Vec<String>) -> Result<(), String> {
     let debounce = match take_opt(args, "--debounce") {
         Some(v) => v
@@ -785,6 +805,7 @@ pub(super) fn cmd_config(args: &mut Vec<String>, json: bool) -> Result<(), Strin
 /// for `path` via the `.tui.toml` `[lsp]` servers (same manager the
 /// TUI uses). Falls back to `info` output when no server is configured
 /// for the file type.
+#[cfg(feature = "native")]
 pub(super) fn cmd_check(args: &mut Vec<String>, json: bool) -> Result<(), String> {
     let timeout = match take_opt(args, "--timeout") {
         Some(v) => v
@@ -889,8 +910,13 @@ pub(super) fn cmd_check(args: &mut Vec<String>, json: bool) -> Result<(), String
 pub(super) fn cmd_pwd(args: &mut Vec<String>) -> Result<(), String> {
     let copy = take_flag(args, "--copy");
     let p = cwd();
+    #[cfg(feature = "native")]
     if copy {
         k(SystemAdapter::new().copy_text(&p.to_string_lossy()))?;
+    }
+    #[cfg(not(feature = "native"))]
+    if copy {
+        return Err("--copy requires the `native` feature".into());
     }
     println!("{}", p.display());
     Ok(())

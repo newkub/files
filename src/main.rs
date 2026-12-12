@@ -9,12 +9,21 @@ fn main() -> ExitCode {
             if let Some(d) = data_dir {
                 cli_files::application::paths::set_data_dir(d);
             }
-            match cli_files::presentation::tui::run(start) {
-                Ok(()) => ExitCode::SUCCESS,
-                Err(e) => {
-                    eprintln!("error: {e}");
-                    ExitCode::from(1)
+            #[cfg(feature = "tui")]
+            {
+                match cli_files::presentation::tui::run(start) {
+                    Ok(()) => ExitCode::SUCCESS,
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        ExitCode::from(1)
+                    }
                 }
+            }
+            #[cfg(not(feature = "tui"))]
+            {
+                let _ = start;
+                eprintln!("error: the TUI requires the `tui` feature");
+                ExitCode::from(1)
             }
         }
         Ok(cli::Outcome::Done(code)) => ExitCode::from(code as u8),

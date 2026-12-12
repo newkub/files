@@ -37,6 +37,7 @@ pub enum Error {
 /// Crate-wide result alias.
 pub type Result<T> = std::result::Result<T, Error>;
 
+#[cfg(feature = "native")]
 impl From<arboard::Error> for Error {
     fn from(err: arboard::Error) -> Self {
         Self::System(err.to_string())
