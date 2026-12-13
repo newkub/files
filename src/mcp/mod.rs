@@ -43,7 +43,7 @@ fn handle(req: &Value, out: &mut impl Write) {
         "initialize" => Ok(json!({
             "protocolVersion": PROTOCOL_VERSION,
             "capabilities": { "tools": {} },
-            "serverInfo": { "name": "cli-files", "version": env!("CARGO_PKG_VERSION") },
+            "serverInfo": { "name": "files", "version": env!("CARGO_PKG_VERSION") },
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(json!({ "tools": tools() })),

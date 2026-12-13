@@ -1,4 +1,4 @@
-# cli-files
+# files
 
 An app written in Rust: its UI is `src/lib.rs`, and `nsh.json` names the root component (`"root": "App"`).
 
@@ -42,7 +42,7 @@ app_window()
     })
     .content(|| {
         view().flex_1().child(
-            title_bar().h(px(44.0)).child(view().px_3().child(text("cli-files"))),
+            title_bar().h(px(44.0)).child(view().px_3().child(text("files"))),
         )
     })
 ```
@@ -52,18 +52,18 @@ Its own padding goes on a view inside it; see [TitleBar](https://nsh.dev/element
 ## Adding a TSX entry
 
 TSX screens can use the Rust components and modules, with hot reloading for the TSX. The crate's set,
-`#[native_module("cli-files/native")]` in `src/lib.rs`, already exports `App`. Add an `App.tsx`:
+`#[native_module("files/native")]` in `src/lib.rs`, already exports `App`. Add an `App.tsx`:
 
 ```tsx
 import { mount } from "nsh";
-import { App } from "cli-files/native";
+import { App } from "files/native";
 
 mount(App);
 ```
 
 then run it with `nsh run App.tsx` (`tsconfig.json` is there for it and the test): a named TSX entry
 runs on QuickJS, while `nsh run` alone keeps running the Rust root. The first `nsh build App.tsx` writes the TypeScript
-declarations of `cli-files/native` into `.nsh/types`. Register more with `registry.register::<…>()` (components),
+declarations of `files/native` into `.nsh/types`. Register more with `registry.register::<…>()` (components),
 `registry.module::<…>()` and `registry.class::<…>()`.
 
 NSH-generated files stay in `.nsh/`: runner sources in `.nsh/rust/` and default packages in `.nsh/out/`.

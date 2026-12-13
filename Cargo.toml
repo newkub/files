@@ -1,23 +1,23 @@
 [package]
-name = "cli-files"
-description = "Wrikka cli-files — standalone terminal tool (ratatui + clean arch)"
+name = "files"
+description = "Wrikka files — standalone terminal tool (ratatui + clean arch)"
 edition = "2021"
 version = "0.1.0"
 authors = ["Wrikka Team"]
 license = "MIT"
-repository = "https://github.com/wrikka/cli-files"
-homepage = "https://github.com/wrikka/cli-files"
+repository = "https://github.com/wrikka/files"
+homepage = "https://github.com/wrikka/files"
 rust-version = "1.70"
 readme = "README.md"
-keywords = ["cli-files", "ratatui", "file-manager", "git", "terminal"]
+keywords = ["files", "ratatui", "file-manager", "git", "terminal"]
 categories = ["command-line-utilities"]
 
 [lib]
-name = "cli_files"
+name = "files"
 path = "src/lib.rs"
 
 [[bin]]
-name = "cli-files"
+name = "files"
 path = "src/main.rs"
 
 [features]
@@ -37,7 +37,7 @@ tui = [
 native = ["dep:trash", "dep:open", "dep:arboard"]
 # Git support via the shared wrikka-git crate.
 git = ["dep:wrikka-git"]
-# `cli-files mcp` — JSON-RPC 2.0 file server over stdio.
+# `files mcp` — JSON-RPC 2.0 file server over stdio.
 mcp = []
 
 [dependencies]

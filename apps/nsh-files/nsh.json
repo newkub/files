@@ -1,6 +1,6 @@
 {
-  "name": "cli-files",
-  "id": "com.example.clifiles",
+  "name": "files",
+  "id": "com.example.files",
   "version": "1.0.0",
   "build": 1,
   "rust": ".",

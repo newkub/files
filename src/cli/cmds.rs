@@ -1,4 +1,4 @@
-//! One-shot command handlers for `cli-files` subcommands.
+//! One-shot command handlers for `files` subcommands.
 //!
 //! Split from `cli.rs` — arg parsing/dispatch lives there; this module
 //! holds the per-command implementations and their private helpers.
@@ -9,24 +9,24 @@ use std::path::{Path, PathBuf};
 #[cfg(feature = "native")]
 use std::time::{Duration, Instant};
 
-use cli_files::adapters::filesystem::FsAdapter;
+use files::adapters::filesystem::FsAdapter;
 #[cfg(feature = "git")]
-use cli_files::adapters::git::GitAdapter;
+use files::adapters::git::GitAdapter;
 #[cfg(feature = "native")]
-use cli_files::adapters::lsp::LspManager;
-use cli_files::adapters::preview::PreviewAdapter;
-use cli_files::adapters::settings::Settings;
+use files::adapters::lsp::LspManager;
+use files::adapters::preview::PreviewAdapter;
+use files::adapters::settings::Settings;
 #[cfg(feature = "native")]
-use cli_files::adapters::system::SystemAdapter;
+use files::adapters::system::SystemAdapter;
 #[cfg(feature = "native")]
-use cli_files::adapters::watcher::Watcher;
+use files::adapters::watcher::Watcher;
 #[cfg(feature = "git")]
-use cli_files::application::git::GitUseCase;
-use cli_files::application::ports::{FileSystem, Preview, Previewer};
+use files::application::git::GitUseCase;
+use files::application::ports::{FileSystem, Preview, Previewer};
 #[cfg(feature = "native")]
-use cli_files::application::ports::SystemOps;
-use cli_files::application::settings::SettingsUseCase;
-use cli_files::domain::models::{FileEntry, FileKind};
+use files::application::ports::SystemOps;
+use files::application::settings::SettingsUseCase;
+use files::domain::models::{FileEntry, FileKind};
 
 use super::{cwd, fs, k, need, take_flag, take_opt};
 
@@ -504,7 +504,7 @@ pub(super) fn cmd_info(args: &mut Vec<String>, json: bool) -> Result<(), String>
 
 // ── diff ────────────────────────────────────────────────────────────
 
-/// `cli-files diff [path] [--staged|--cached] [--json]` — `git diff`
+/// `files diff [path] [--staged|--cached] [--json]` — `git diff`
 /// (worktree vs HEAD) or `git diff --cached`, scoped to `path` when
 /// inside a repo.
 #[cfg(feature = "git")]
@@ -568,7 +568,7 @@ pub(super) fn cmd_diff(args: &mut Vec<String>, json: bool) -> Result<(), String>
 
 // ── open / edit ─────────────────────────────────────────────────────
 
-/// `cli-files open <path>...` — OS default handler for each path.
+/// `files open <path>...` — OS default handler for each path.
 #[cfg(feature = "native")]
 pub(super) fn cmd_open(args: &mut Vec<String>) -> Result<(), String> {
     if args.is_empty() {
@@ -581,7 +581,7 @@ pub(super) fn cmd_open(args: &mut Vec<String>) -> Result<(), String> {
     Ok(())
 }
 
-/// `cli-files edit <path>...` — open in `$EDITOR` (or `$VISUAL`).
+/// `files edit <path>...` — open in `$EDITOR` (or `$VISUAL`).
 #[cfg(feature = "native")]
 pub(super) fn cmd_edit(args: &mut Vec<String>) -> Result<(), String> {
     if args.is_empty() {
@@ -605,7 +605,7 @@ pub(super) fn cmd_edit(args: &mut Vec<String>) -> Result<(), String> {
 
 // ── watch ───────────────────────────────────────────────────────────
 
-/// `cli-files watch [path] [--debounce ms]` — print changed paths as
+/// `files watch [path] [--debounce ms]` — print changed paths as
 /// the polling watcher detects them. Runs until Ctrl+C.
 #[cfg(feature = "native")]
 pub(super) fn cmd_watch(args: &mut Vec<String>) -> Result<(), String> {
@@ -632,7 +632,7 @@ pub(super) fn cmd_watch(args: &mut Vec<String>) -> Result<(), String> {
 
 // ── du ──────────────────────────────────────────────────────────────
 
-/// `cli-files du [path] [--depth N] [--json]` — recursive size listing.
+/// `files du [path] [--depth N] [--json]` — recursive size listing.
 pub(super) fn cmd_du(args: &mut Vec<String>, json: bool) -> Result<(), String> {
     let depth = match take_opt(args, "--depth") {
         Some(v) => v
@@ -733,7 +733,7 @@ fn fmt_bytes(n: u64) -> String {
 
 // ── config ──────────────────────────────────────────────────────────
 
-/// `cli-files config [get|set|list] [key] [value] [--json]` — read or
+/// `files config [get|set|list] [key] [value] [--json]` — read or
 /// write `settings.json` via the settings use case.
 pub(super) fn cmd_config(args: &mut Vec<String>, json: bool) -> Result<(), String> {
     let sub = args.first().map(String::as_str).unwrap_or("list");
@@ -758,9 +758,9 @@ pub(super) fn cmd_config(args: &mut Vec<String>, json: bool) -> Result<(), Strin
         }
         "get" => {
             let key = rest.first().ok_or_else(|| "missing <key>".to_string())?;
-            cli_files::application::validate::setting_key(key)
+            files::application::validate::setting_key(key)
                 .map_err(|e| format!("{key}: {e}"))?;
-            let known = cli_files::adapters::settings::OPTIONS
+            let known = files::adapters::settings::OPTIONS
                 .iter()
                 .any(|(k, _, _)| k == key);
             let value = settings.get(key, if known { "off" } else { "" });
@@ -778,7 +778,7 @@ pub(super) fn cmd_config(args: &mut Vec<String>, json: bool) -> Result<(), Strin
         "set" => {
             let key = rest.first().ok_or_else(|| "missing <key>".to_string())?;
             let value = rest.get(1).ok_or_else(|| "missing <value>".to_string())?;
-            cli_files::application::validate::setting_key(key)
+            files::application::validate::setting_key(key)
                 .map_err(|e| format!("{key}: {e}"))?;
             if value.is_empty() {
                 return Err("value must not be empty".into());
@@ -801,7 +801,7 @@ pub(super) fn cmd_config(args: &mut Vec<String>, json: bool) -> Result<(), Strin
 
 // ── check ───────────────────────────────────────────────────────────
 
-/// `cli-files check <path> [--timeout ms] [--json]` — LSP diagnostics
+/// `files check <path> [--timeout ms] [--json]` — LSP diagnostics
 /// for `path` via the `.tui.toml` `[lsp]` servers (same manager the
 /// TUI uses). Falls back to `info` output when no server is configured
 /// for the file type.
@@ -905,7 +905,7 @@ pub(super) fn cmd_check(args: &mut Vec<String>, json: bool) -> Result<(), String
 
 // ── pwd ─────────────────────────────────────────────────────────────
 
-/// `cli-files pwd [--copy]` — print the working directory; `--copy`
+/// `files pwd [--copy]` — print the working directory; `--copy`
 /// also puts it on the system clipboard (arboard via SystemAdapter).
 pub(super) fn cmd_pwd(args: &mut Vec<String>) -> Result<(), String> {
     let copy = take_flag(args, "--copy");

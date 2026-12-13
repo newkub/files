@@ -1,7 +1,7 @@
-//! Non-interactive subcommands for `cli-files`.
+//! Non-interactive subcommands for `files`.
 //!
-//! `cli-files` (no args) or `cli-files tui [path]` launches the interactive
-//! TUI; `cli-files <subcommand>` runs a one-shot text/`--json` command and
+//! `files` (no args) or `files tui [path]` launches the interactive
+//! TUI; `files <subcommand>` runs a one-shot text/`--json` command and
 //! exits. File ops go through the `FileSystem`/`Previewer` ports where they
 //! exist; traversal helpers use `FsAdapter::list_dir` directly.
 
@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 mod cmds;
 
-use cli_files::adapters::filesystem::FsAdapter;
+use files::adapters::filesystem::FsAdapter;
 
 /// Result of dispatching CLI args.
 pub enum Outcome {
@@ -70,10 +70,10 @@ pub fn dispatch(args: &[String]) -> Result<Outcome, String> {
     // `--data-dir` must apply to subcommands too (settings.json lives
     // there), not just the interactive TUI.
     if let Some(d) = &a.data_dir {
-        cli_files::application::paths::set_data_dir(d.clone());
+        files::application::paths::set_data_dir(d.clone());
     }
 
-    // `cli-files`, `cli-files tui [path]` or `cli-files --tui [path]` → TUI.
+    // `files`, `files tui [path]` or `files --tui [path]` → TUI.
     if a.positional.is_empty() || matches!(a.positional[0].as_str(), "tui" | "--tui") {
         let start = a.positional.get(1).map(PathBuf::from);
         return Ok(Outcome::Interactive {
@@ -124,7 +124,7 @@ fn run(cmd: &str, rest: &mut Vec<String>, json: bool) -> i32 {
         "check" => Err("check requires the `native` feature".into()),
         "pwd" => cmds::cmd_pwd(rest),
         #[cfg(feature = "mcp")]
-        "mcp" => cli_files::mcp::serve(),
+        "mcp" => files::mcp::serve(),
         #[cfg(not(feature = "mcp"))]
         "mcp" => Err("mcp requires the `mcp` feature".into()),
         _ => {
@@ -186,17 +186,17 @@ pub(super) fn fs() -> FsAdapter {
     FsAdapter::new()
 }
 
-pub(super) fn k<T>(r: cli_files::shared::kernel::Result<T>) -> Result<T, String> {
+pub(super) fn k<T>(r: files::shared::kernel::Result<T>) -> Result<T, String> {
     r.map_err(|e| e.to_string())
 }
 
 pub fn print_help() {
     eprintln!(
-        "cli-files — terminal file explorer (TUI + CLI)\n\
+        "files — terminal file explorer (TUI + CLI)\n\
          \n\
          USAGE:\n    \
-         cli-files [tui] [path] [--data-dir <dir>]   interactive TUI (default)\n    \
-         cli-files <cmd> [args] [--json]\n\
+         files [tui] [path] [--data-dir <dir>]   interactive TUI (default)\n    \
+         files <cmd> [args] [--json]\n\
          \n\
          COMMANDS:\n    \
          ls [path] [-l|--long] [--json]   list directory entries\n    \
@@ -218,7 +218,7 @@ pub fn print_help() {
          pwd [--copy]                    print cwd (--copy: also to clipboard)\n\
          \n\
          FLAGS:\n    \
-         --data-dir <dir>                data dir (env CLI_FILES_HOME, default ~/cli-files)\n    \
+         --data-dir <dir>                data dir (env FILES_HOME, default ~/files)\n    \
          --json / -j                     machine-readable output"
     );
 }

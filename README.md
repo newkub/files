@@ -1,4 +1,4 @@
-# cli-files
+# files
 
 A terminal file manager — clean-architecture Rust core (`domain → application → adapters → presentation`) that runs on every surface: interactive TUI, one-shot CLI commands, an MCP server for AI agents, and a native desktop/TUI app built with [nsh.dev](https://nsh.dev).
 
@@ -8,7 +8,7 @@ A terminal file manager — clean-architecture Rust core (`domain → applicatio
 
 One file-manager core, four surfaces — TUI, CLI, MCP, and an nsh app.
 
-`cli-files` is a ratatui terminal file manager whose domain logic is pure Rust behind ports/adapters, so the same core powers an interactive TUI, scriptable one-shot commands (`--json` everywhere), a stdio MCP server for AI agents, and `apps/nsh-files`, an nsh.dev app sharing the crate.
+`files` is a ratatui terminal file manager whose domain logic is pure Rust behind ports/adapters, so the same core powers an interactive TUI, scriptable one-shot commands (`--json` everywhere), a stdio MCP server for AI agents, and `apps/nsh-files`, an nsh.dev app sharing the crate.
 
 ## Features
 
@@ -18,7 +18,7 @@ Cargo feature gates select which surfaces compile in.
 |---|---|---|---|
 | TUI | ratatui interactive file manager (implies `native` + `git`) | `presentation::tui` | Keyboard-first browsing |
 | CLI | One-shot commands: `ls tree cat find mkdir rm mv cp info diff open edit watch du config check pwd` | `cli::dispatch` | Scriptable, `--json` output |
-| MCP | `cli-files mcp` — newline-delimited JSON-RPC 2.0 over stdio | MCP `tools/list`/`tools/call` | Agents get file tools natively |
+| MCP | `files mcp` — newline-delimited JSON-RPC 2.0 over stdio | MCP `tools/list`/`tools/call` | Agents get file tools natively |
 | Native | trash, open-in-OS, clipboard, watcher, LSP check, formatter | OS adapters | Real OS integration, optional |
 | Git | git status/diff/history via `wrikka-git` | git adapter | VCS-aware browsing |
 | NSH app | `apps/nsh-files` desktop/TUI app path-depending on this crate | nsh.dev runtime | Same core on native desktop |
@@ -27,7 +27,7 @@ Default features (all on): `tui`, `native`, `git`, `mcp`.
 
 ```toml
 [dependencies]
-cli-files = { version = "...", default-features = false, features = ["native", "git"] }
+files = { version = "...", default-features = false, features = ["native", "git"] }
 ```
 
 `cargo check --no-default-features` is the wasm-clean proxy: the core compiles without any platform dependencies.
@@ -54,9 +54,9 @@ domain       pure types and logic — no IO
 Prerequisites — Rust 1.70+ (`rustup`); verify with `cargo --version`.
 
 ```bash
-git clone https://github.com/wrikka/cli-files && cd cli-files
+git clone https://github.com/wrikka/files && cd files
 cargo build --release
-./target/release/cli-files --help        # or: cargo install --path .
+./target/release/files --help        # or: cargo install --path .
 ```
 
 Expected: the help text lists the one-shot commands and `tui`/`mcp` surfaces.
@@ -68,32 +68,32 @@ Four surfaces share one core; pick per workflow.
 ### TUI
 
 ```bash
-cli-files              # interactive file manager
-cli-files tui [path]   # start at a directory
+files              # interactive file manager
+files tui [path]   # start at a directory
 ```
 
 ### CLI
 
 ```bash
-cli-files ls [--json]            # list directory
-cli-files tree [path]            # recursive tree
-cli-files cat <file>             # print file (alias: preview)
-cli-files find <pattern>
-cli-files mkdir|rm|mv|cp <args>
-cli-files info|du <path> [--json]
-cli-files diff <path>            # requires `git` feature
-cli-files open|edit|watch <path> # requires `native` feature
-cli-files check <path>           # LSP check, requires `native`
-cli-files config <args> [--json] # settings
-cli-files pwd
+files ls [--json]            # list directory
+files tree [path]            # recursive tree
+files cat <file>             # print file (alias: preview)
+files find <pattern>
+files mkdir|rm|mv|cp <args>
+files info|du <path> [--json]
+files diff <path>            # requires `git` feature
+files open|edit|watch <path> # requires `native` feature
+files check <path>           # LSP check, requires `native`
+files config <args> [--json] # settings
+files pwd
 ```
 
 ### MCP server
 
-`cli-files mcp` speaks newline-delimited JSON-RPC 2.0 over stdio (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`). Destructive tools (`mkdir`, `move`, `copy`, `remove`) require absolute paths. Point any MCP client at the binary:
+`files mcp` speaks newline-delimited JSON-RPC 2.0 over stdio (`initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`). Destructive tools (`mkdir`, `move`, `copy`, `remove`) require absolute paths. Point any MCP client at the binary:
 
 ```json
-{ "mcpServers": { "cli-files": { "command": "cli-files", "args": ["mcp"] } } }
+{ "mcpServers": { "files": { "command": "files", "args": ["mcp"] } } }
 ```
 
 ### NSH app
@@ -113,7 +113,7 @@ Cargo features gate surfaces; settings persist via the `config` command.
 |---|---|---|
 | `--json` flag | no | Machine-readable output on CLI commands |
 | Cargo features `tui`/`native`/`git`/`mcp` | no | Compile surfaces in or out (all on by default) |
-| `cli-files config` | no | Read/write persisted settings |
+| `files config` | no | Read/write persisted settings |
 | `.cargo/config.toml` | no | Standard Cargo configuration |
 
 ## For Agents
@@ -121,7 +121,7 @@ Cargo features gate surfaces; settings persist via the `config` command.
 Agent-facing contract for contributors.
 
 - `.agents/` — agent state (plans, reports, temp)
-- MCP server — `cli-files mcp` exposes `list_dir tree read_file find mkdir move copy remove file_info preview git_status git_diff` as tools
+- MCP server — `files mcp` exposes `list_dir tree read_file find mkdir move copy remove file_info preview git_status git_diff` as tools
 - `src/application/ports.rs` — the port traits adapters implement
 
 | Surface | Agent use |
@@ -133,11 +133,11 @@ Agent-facing contract for contributors.
 
 CLI commands and MCP tools.
 
-### `cli-files <command>`
+### `files <command>`
 
 | API | Option | Description |
 |---|---|---|
-| `cli-files <command>` | `--` | One-shot file ops; bare `cli-files` opens the TUI |
+| `files <command>` | `--` | One-shot file ops; bare `files` opens the TUI |
 | | `--json` | JSON output (global flag) |
 | | `ls` / `tree` | List directory / recursive tree |
 | | `cat` / `preview` | Print file contents |
@@ -169,7 +169,7 @@ Documentation and project files.
 ## Development
 
 ```bash
-git clone https://github.com/wrikka/cli-files && cd cli-files
+git clone https://github.com/wrikka/files && cd files
 cargo check                  # all default features
 cargo check --no-default-features   # wasm-clean core
 cargo test

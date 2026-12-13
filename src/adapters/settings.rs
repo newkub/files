@@ -1,5 +1,5 @@
-//! Settings store — `settings.json` under the cli-files data dir
-//! (`--data-dir` > `CLI_FILES_HOME` > `~/cli-files`).
+//! Settings store — `settings.json` under the files data dir
+//! (`--data-dir` > `FILES_HOME` > `~/files`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

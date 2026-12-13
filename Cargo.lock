@@ -371,27 +371,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cli-files"
-version = "0.1.0"
-dependencies = [
- "arboard",
- "chrono",
- "crossterm",
- "imagesize",
- "open",
- "ratatui",
- "ratatui-ui",
- "serde",
- "serde_json",
- "syntect",
- "terminal-native",
- "thiserror 2.0.21",
- "trash",
- "unicode-width",
- "wrikka-git",
-]
-
-[[package]]
 name = "clipboard-win"
 version = "5.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -756,6 +735,27 @@ dependencies = [
  "libc",
  "thiserror 1.0.69",
  "winapi",
+]
+
+[[package]]
+name = "files"
+version = "0.1.0"
+dependencies = [
+ "arboard",
+ "chrono",
+ "crossterm",
+ "imagesize",
+ "open",
+ "ratatui",
+ "ratatui-ui",
+ "serde",
+ "serde_json",
+ "syntect",
+ "terminal-native",
+ "thiserror 2.0.21",
+ "trash",
+ "unicode-width",
+ "wrikka-git",
 ]
 
 [[package]]

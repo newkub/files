@@ -7,11 +7,11 @@ fn main() -> ExitCode {
     match cli::dispatch(&args) {
         Ok(cli::Outcome::Interactive { start, data_dir }) => {
             if let Some(d) = data_dir {
-                cli_files::application::paths::set_data_dir(d);
+                files::application::paths::set_data_dir(d);
             }
             #[cfg(feature = "tui")]
             {
-                match cli_files::presentation::tui::run(start) {
+                match files::presentation::tui::run(start) {
                     Ok(()) => ExitCode::SUCCESS,
                     Err(e) => {
                         eprintln!("error: {e}");

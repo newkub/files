@@ -1,5 +1,5 @@
 [package]
-name = "nsh-app-cli-files"
+name = "nsh-app-files"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-cli-files = { path = "../..", default-features = false, features = ["native", "git"] }
+files = { path = "../..", default-features = false, features = ["native", "git"] }
 nsh-core = "0.7.2"
 nsh-base = "0.7.2"
 env_logger = "0.11"

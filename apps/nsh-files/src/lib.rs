@@ -1,4 +1,4 @@
-//! cli-files on NSH — a file browser sharing the `cli-files` core crate.
+//! files on NSH — a file browser sharing the `files` core crate.
 //!
 //! Runs on every NSH target that has a filesystem: desktop (Win32/GTK/
 //! AppKit), `nsh run --target tui`, and GPUI. Web is not supported yet —
@@ -6,18 +6,18 @@
 
 use std::path::{Path, PathBuf};
 
-use cli_files::adapters::filesystem::FsAdapter;
-use cli_files::adapters::preview::PreviewAdapter;
-use cli_files::adapters::system::SystemAdapter;
-use cli_files::application::ports::{FileSystem, Previewer, SystemOps};
-use cli_files::domain::models::SortSpec;
-use cli_files::domain::operations;
+use files::adapters::filesystem::FsAdapter;
+use files::adapters::preview::PreviewAdapter;
+use files::adapters::system::SystemAdapter;
+use files::application::ports::{FileSystem, Previewer, SystemOps};
+use files::domain::models::SortSpec;
+use files::domain::operations;
 use nsh_base::{input, theme};
 use nsh_core::element::desktop::window as app_window;
 use nsh_core::prelude::*;
 
-/// The components available to TSX through `cli-files/native`.
-#[native_module("cli-files/native")]
+/// The components available to TSX through `files/native`.
+#[native_module("files/native")]
 fn native(registry: &mut Registry) {
     registry.register::<App>();
 }
@@ -58,16 +58,16 @@ fn preview_of(path: &Path) -> String {
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let entry = cli_files::domain::models::FileEntry {
+    let entry = files::domain::models::FileEntry {
         name,
         path: path.to_path_buf(),
-        kind: cli_files::domain::models::FileKind::File,
+        kind: files::domain::models::FileKind::File,
         size: meta.len(),
         modified: meta.modified().ok(),
         is_hidden: false,
     };
     match PreviewAdapter::new().preview(&entry) {
-        Ok(cli_files::application::ports::Preview::Text { lines, truncated, .. }) => {
+        Ok(files::application::ports::Preview::Text { lines, truncated, .. }) => {
             let mut s = lines.join("\n");
             if truncated {
                 s.push_str("\n… (truncated)");
