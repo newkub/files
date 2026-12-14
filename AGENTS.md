@@ -26,15 +26,13 @@ agents, and a native desktop/TUI app under `apps/nsh-files`. See
 ## Rules
 
 - Keep the clean-architecture layering; `domain/` stays pure.
-- Known gaps (deps audit, `.agents/reports/deps-audit.md`): three
-  optional path deps resolve to missing paths —
-  `../packages/packages/rs-lib-ratatui-ui`,
-  `../packages/packages/rs-lib-git` (`wrikka-git`) and
-  `../terminal-native` (`wrikka-terminal-sdk`) — all optional, but the
-  features behind them cannot build until the sources land or the deps
-  are removed.
+- Path deps resolve to `../../packages/rs-lib-*` and
+  `../../apps/terminal/ext/terminal-native` inside the platform
+  checkout — a standalone clone cannot build (same constraint as
+  `ui/` in `apps/tasks`). `src/mcp/` is the MCP stdio server
+  (`files mcp`, newline-delimited JSON-RPC 2.0).
 
 ## Expected Outcome
 
-- `cargo test` green for the default feature set; optional surfaces
-  pending the broken path deps above.
+- `cargo test` green for the default feature set inside the platform
+  checkout.
